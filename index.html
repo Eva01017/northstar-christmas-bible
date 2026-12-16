@@ -105,6 +105,11 @@ h1{font-size:clamp(46px,8.6vw,78px);color:#ffe7a8;letter-spacing:.08em;text-shad
 .panel{background:rgba(246,236,212,.96);color:var(--ink);border-radius:16px;padding:13px 15px;}
 .verse-line{font-size:15px;color:#6b4a2c;}
 .verse-ref{font-size:12px;color:#946423;margin-top:3px;}
+.verse-card{margin:8px 0;}
+.verse-cover{display:block;width:100%;min-height:44px;border:2px dashed #d9b364;background:rgba(255,248,238,.94);color:#6b3a22;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45;letter-spacing:.03em;cursor:pointer;}
+.verse-cover:hover{background:#fff2cf;border-style:solid;transform:translateY(-1px);}
+.verse-text{margin-top:6px;background:#fffdf5;border:1px solid #e3cda2;border-radius:12px;padding:9px 11px;color:#2b1b12;font-size:15px;line-height:1.6;}
+.verse-text .ref{font-size:12px;color:#946423;margin-top:3px;}
 
 /* spot the difference */
 .diffwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}
@@ -343,6 +348,23 @@ function melody(i){if(!audio.on)return;const p=MELODY[i%MELODY.length];if(p[0])t
 function toggleMusic(){unlock();audio.on=!audio.on;stopMelody();if(audio.on)melody(0);syncMusic();}
 function syncMusic(){const b=document.getElementById("musicBtn");if(b)b.textContent=audio.on?"🎵 音乐开":"🎵 音乐关";}
 
+/* ===== 经文卡：默认隐藏，点击显示 ===== */
+function verseCard(ref,text){
+  return '<div class="verse-card">'+
+    '<button type="button" class="verse-cover" data-ref="'+ref+'" aria-expanded="false">📖 点击显示经文 · '+ref+'</button>'+
+    '<div class="verse-text scripture" hidden>「'+text+'」<p class="ref">'+ref+'</p></div></div>';
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".verse-cover");
+  if(!b)return;
+  const card=b.parentElement,t=card&&card.querySelector(".verse-text");
+  if(!t)return;
+  const open=t.hidden;
+  t.hidden=!open;
+  b.setAttribute("aria-expanded",open?"true":"false");
+  b.textContent=(open?"📕 点击隐藏经文 · ":"📖 点击显示经文 · ")+b.dataset.ref;
+});
+
 /* ===== 图形与特效 ===== */
 function starSVG(){return '<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><polygon points="50,4 62,37 97,37 69,58 79,92 50,72 21,92 31,58 3,37 38,37" fill="currentColor"/></svg>';}
 function heartSVG(){return '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>';}
@@ -429,7 +451,7 @@ function completeSegment(){
   const ov=document.createElement("div");ov.className="overlay";
   ov.innerHTML='<div class="overlay-card"><p style="font-size:38px">⭐</p><h2>北极星又亮了一点！</h2>'+
     '<p>完成「'+seg().title+'」，奖励 +12 分</p>'+
-    '<p class="scripture" style="font-size:16px">'+V.m2_10+'</p><p class="small">马太福音 2:10</p>'+
+    verseCard("马太福音 2:10",V.m2_10)+
     '<button type="button" class="btn" id="nextBtn">'+(isLast?"去大圣诞树":"跟着北极星走")+" →</button></div>";
   st.appendChild(ov);
   on("nextBtn","click",()=>{
@@ -447,7 +469,7 @@ function titleHTML(){
     '<p class="eyebrow">圣经圣诞主题 · 儿童知识闯关</p>'+
     '<h1>北极星圣诞之旅</h1>'+
     '<p class="lede">跟着北极星走过圣诞故事，五种小游戏，终点有一棵挂满礼物的大圣诞树！</p>'+
-    '<blockquote class="scripture"><p>「'+V.m2_10+'」</p><footer>马太福音 2:10</footer></blockquote>'+
+    verseCard("马太福音 2:10",V.m2_10)+
     '<p class="small">找不同 · 经文配对 · 排顺序 · 知识问答 · 寻星路<br>答对加分、积分长成圣诞树；答错扣分并少一颗爱心。</p>'+
     '<button type="button" class="btn" id="startBtn">跟着北极星出发</button>'+
     (best?'<p class="small">最高纪录：'+best+' 分</p>':"")+
@@ -461,7 +483,7 @@ function titleHTML(){
 }
 function introHTML(){
   return '<div class="card reading"><p class="eyebrow">出发之前</p><h2>跟着北极星走</h2>'+
-    '<p class="scripture" style="font-size:18px">「'+V.m2_9+'」</p><p class="verse-ref">马太福音 2:9</p>'+
+    verseCard("马太福音 2:9",V.m2_9)+
     '<p>博士们跟着星走到小孩子那里。这一夜，我们也跟着北极星，走过五个小站，认识圣诞故事。</p>'+
     '<p class="small">每站玩法都不一样。答对加分，你的积分会长成一棵圣诞树；答错会扣分、少一颗爱心，但会告诉你经文答案。五站走完，去终点的大圣诞树打开礼物吧！</p>'+
     '<button type="button" class="btn" id="goBtn">我准备好了，出发！</button></div>';
@@ -508,7 +530,7 @@ function diffHTML(){
       '<div class="hot" data-hs="1" style="left:21.5%;top:27%"></div>'+
       '<div class="hot" data-hs="2" style="left:52%;top:68%"></div>'+
     '</div></div></div>'+
-    '<div class="panel" style="margin-top:10px"><p class="verse-line scripture">「'+V.l1_28+'」</p><p class="verse-ref">路加福音 1:28</p>'+
+    '<div class="panel" style="margin-top:10px">'+verseCard("路加福音 1:28",V.l1_28)+
     '<p class="small">小提示：看星星、窗户格子、马利亚的披风颜色。</p></div></div>';
 }
 function bindDiff(){
@@ -544,7 +566,7 @@ function bindMatch(){
     if(MATCH_DATA[li].id===rid){
       document.querySelector('[data-left="'+li+'"]').classList.add("done");b.classList.add("done");
       state.matched.push(rid);state.sel=null;reward(seg().reward,e);
-      const d=MATCH_DATA[li];document.getElementById("matchNote").innerHTML="<strong>配对成功！</strong> "+d.ref+"：「"+d.verse+"」";
+      const d=MATCH_DATA[li];document.getElementById("matchNote").innerHTML="<strong>配对成功！</strong> 点开经文卡读一读："+verseCard(d.ref,d.verse);
       if(state.matched.length===4)later(completeSegment,600);
     }else{
       b.classList.add("bad");later(()=>b.classList.remove("bad"),450);
@@ -557,7 +579,7 @@ function bindMatch(){
 /* ---- 3 排序 ---- */
 function orderHTML(){
   state._order=shuffle(ORDER_DATA.map((d,i)=>({...d,i})));
-  return gameHeader()+'<div class="body"><div class="panel"><p class="scripture" style="font-size:16px">「'+V.l2_10+'」</p><p class="verse-ref">路加福音 2:10</p></div>'+
+  return gameHeader()+'<div class="body"><div class="panel">'+verseCard("路加福音 2:10",V.l2_10)+'</div>'+
     '<div class="orderlist" id="orderList">'+state._order.map(d=>'<button type="button" class="ordercard" data-oi="'+d.i+'">'+d.text+"</button>").join("")+'</div>'+
     '<button type="button" class="btn ghost" id="hintBtn" style="margin-top:10px">提示：点亮下一步</button>'+
     '<p class="small" style="margin-top:6px">按经文发生的先后，依次点击四件事。</p></div>';
@@ -568,7 +590,7 @@ function bindOrder(){
     if(i!==state.ordered.length){penalize(e,"顺序不对，看看经文的先后");b.classList.add("shake");later(()=>b.classList.remove("shake"),350);return;}
     b.classList.add("locked");b.insertAdjacentHTML("afterbegin","<b>"+(i+1)+"</b>");
     state.ordered.push(i);reward(seg().reward,e);
-    toast(ORDER_DATA[i].ref+"："+ORDER_DATA[i].verse.slice(0,16)+"…");
+    toast("点上面的经文卡读一读："+ORDER_DATA[i].ref);
     if(state.ordered.length===4)later(completeSegment,550);
   }));
   on("hintBtn","click",()=>{
@@ -582,11 +604,11 @@ function bindOrder(){
 function quizHTML(){
   const q=QUIZ_DATA[state.quizIdx];
   return gameHeader()+'<div class="body"><div class="panel">'+
-    '<div class="versebox"><div class="tag">经文</div><div><p class="scripture" id="qVerse">'+q.verse+'</p><p class="verse-ref">'+q.ref+'</p></div></div>'+
+    verseCard(q.ref,q.verse)+
     '<p class="qtext">'+q.q+'</p>'+
     '<div class="choices">'+q.choices.map((c,i)=>'<button type="button" class="choice" data-choice="'+i+'"><span class="key">'+("ABCD"[i])+'</span><span>'+c+"</span></button>").join("")+'</div>'+
     '<div id="qExtra"></div>'+
-    '<p class="small" style="margin-top:8px">第 '+(state.quizIdx+1)+' / '+QUIZ_DATA.length+' 题 · 经文已经写在上面，可以边读边选。</p></div></div>';
+    '<p class="small" style="margin-top:8px">第 '+(state.quizIdx+1)+' / '+QUIZ_DATA.length+' 题 · 经文藏起来啦，点一下上面的经文卡就能读。</p></div></div>';
 }
 function bindQuiz(){
   document.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",e=>{
@@ -620,7 +642,7 @@ function bindTrail(){
     b.classList.add("done");b.classList.remove("locked");
     state.trailIdx+=1;reward(seg().reward,e);
     const d=TRAIL_DATA[i];
-    document.getElementById("trailNote").innerHTML='<p class="scripture" style="font-size:16px">「'+d.verse+'」</p><p class="verse-ref">'+d.ref+"</p>";
+    document.getElementById("trailNote").innerHTML=verseCard(d.ref,d.verse);
     if(state.trailIdx===TRAIL_DATA.length)later(completeSegment,600);
   }));
 }
@@ -660,7 +682,7 @@ function endingHTML(){
     '<p style="font-size:19px;color:#ffe7a8;margin-top:4px">点击树下的小礼物盒，看看圣经送给你什么礼物</p>'+
     '<div class="gift-row">'+boxes+'</div>'+
     '<div class="ending-copy"><h2>'+rank+'</h2>'+
-    '<p class="scripture keyverse">「'+V.l2_14+'」</p><p class="small">路加福音 2:14</p>'+
+    verseCard("路加福音 2:14",V.l2_14)+
     '<p>本次 <strong>'+state.score+' 分</strong> · 最高纪录 '+Math.max(readBest(),state.score)+' 分 · 答错 '+state.totalWrong+' 题 '+(isPerfect?'· 🌟 全对小天使':"")+'</p>'+
     '<div class="badge-grid" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">'+
       state.badges.map(b=>'<span style="background:#fff2cf;border:1px solid #e0b45a;color:#7a4a12;border-radius:999px;padding:4px 10px;font-size:12px">★ '+b+"</span>").join("")+'</div>'+
