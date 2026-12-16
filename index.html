@@ -262,23 +262,74 @@ const SEGMENTS=[
 
 /* 找不同：左图有星、四格窗、蓝披风；右图无星、两格窗、红披风 */
 function diffSVG(left){
-  const star=left?'<polygon points="330,24 337,43 357,43 341,55 347,74 330,62 313,74 319,55 303,43 323,43" fill="#ffd76a"/><circle cx="330" cy="48" r="26" fill="#ffe08a" opacity=".18"/>':'';
+  const star=left
+    ?'<g><polygon points="330,20 337,39 357,39 341,51 347,70 330,59 313,70 319,51 303,39 323,39" fill="#ffd76a"/><circle cx="330" cy="45" r="28" fill="#ffe08a" opacity=".18"/></g>'
+    :'';
   const windows=left
-    ?'<rect x="40" y="36" width="86" height="64" fill="#bfe9ff"/><line x1="83" y1="36" x2="83" y2="100" stroke="#7a5238" stroke-width="4"/><line x1="40" y1="68" x2="126" y2="68" stroke="#7a5238" stroke-width="4"/>'
-    :'<rect x="40" y="36" width="86" height="64" fill="#bfe9ff"/><line x1="83" y1="36" x2="83" y2="100" stroke="#7a5238" stroke-width="4"/>';
-  const cloak=left?'#6fa8dc':'#e06666';
+    ?'<rect x="30" y="30" width="100" height="78" rx="3" fill="#8b5a3c"/><rect x="36" y="36" width="88" height="66" fill="#bfe9ff"/><line x1="80" y1="36" x2="80" y2="102" stroke="#8b5a3c" stroke-width="5"/><line x1="36" y1="69" x2="124" y2="69" stroke="#8b5a3c" stroke-width="5"/>'
+    :'<rect x="30" y="30" width="100" height="78" rx="3" fill="#8b5a3c"/><rect x="36" y="36" width="88" height="66" fill="#bfe9ff"/><line x1="80" y1="36" x2="80" y2="102" stroke="#8b5a3c" stroke-width="5"/>';
+  const cloak=left?'#5b9bd5':'#d9534f';
   return '<svg viewBox="0 0 400 260" aria-label="天使向马利亚问安的图画">'+
-    '<rect width="400" height="260" fill="#2b4a6b"/>'+star+
-    '<rect x="0" y="206" width="400" height="54" fill="#7a5238"/>'+
-    '<rect x="32" y="28" width="102" height="80" rx="4" fill="#7a5238"/>'+windows+
-    '<path d="M196 206 Q176 146 206 130 Q236 146 220 206 Z" fill="'+cloak+'"/>'+
-    '<circle cx="208" cy="120" r="19" fill="#eec49b"/>'+
-    '<path d="M188 116 Q208 94 228 116 L224 104 Q208 90 192 104 Z" fill="#5b4030"/>'+
-    '<path d="M140 96 Q160 60 182 96 Q168 84 160 84 Q150 84 140 96 M236 96 Q256 60 278 96 Q266 84 256 84 Q246 84 236 96" fill="#eaf6ff"/>'+
-    '<ellipse cx="210" cy="92" rx="31" ry="52" fill="#fff4dc"/>'+
-    '<path d="M186 66 Q210 38 234 66 L230 54 Q210 34 190 54 Z" fill="#d8ecff"/>'+
-    '<circle cx="210" cy="80" r="12" fill="#f3c99f"/>'+
-    '<text x="200" y="246" text-anchor="middle" font-size="14" fill="#ffe7a8" font-family="serif">天使说：蒙大恩的女子，我问你安！</text>'+
+    '<rect width="400" height="206" fill="#203a5c"/>'+
+    '<g fill="#fff" opacity=".65"><circle cx="24" cy="20" r="1.3"/><circle cx="170" cy="22" r="1"/><circle cx="250" cy="16" r="1.2"/><circle cx="380" cy="26" r="1.3"/><circle cx="200" cy="44" r="1"/><circle cx="130" cy="18" r="1.1"/></g>'+
+    star+windows+
+    '<rect x="0" y="186" width="400" height="74" fill="#7a5238"/><rect x="0" y="186" width="400" height="7" fill="#946a49"/>'+
+    /* 马利亚：低头、长发、彩色披风 */
+    '<path d="M134 112 Q120 146 126 186 Q150 195 174 186 Q180 146 166 112 Q150 124 134 112 Z" fill="'+cloak+'"/>'+
+    '<path d="M143 114 Q150 122 157 114 L161 186 Q150 190 139 186 Z" fill="#f6ead4"/>'+
+    '<path d="M133 94 Q133 68 150 68 Q167 68 167 94 L164 118 Q150 108 136 118 Z" fill="#4a3528"/>'+
+    '<circle cx="150" cy="94" r="17" fill="#f3c9a1"/>'+
+    '<path d="M133 92 Q133 68 150 68 Q167 68 167 92 Q159 78 150 78 Q141 78 133 92 Z" fill="#4a3528"/>'+
+    '<path d="M143 92 q3 -3 6 0 M151 92 q3 -3 6 0" stroke="#5b4030" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+    '<path d="M146 101 q4 3 8 0" stroke="#b06a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>'+
+    /* 天使：层叠羽毛翅膀、白裙、金色卷发、明亮眼睛、光环、伸手问安 */
+    '<g stroke="#c4dcee" stroke-width="1.1" stroke-linejoin="round">'+
+      '<path d="M248 130 Q242 92 234 74 Q226 96 238 132 Z" fill="#ffffff"/>'+
+      '<path d="M246 132 Q234 104 224 84 Q218 110 236 134 Z" fill="#eef6fc"/>'+
+      '<path d="M244 134 Q228 116 216 98 Q212 122 234 136 Z" fill="#ffffff"/>'+
+      '<path d="M242 136 Q224 126 212 114 Q210 138 232 138 Z" fill="#eef6fc"/>'+
+      '<path d="M240 138 Q224 136 214 130 Q214 146 232 142 Z" fill="#ffffff"/>'+
+      '<path d="M292 130 Q298 92 306 74 Q314 96 302 132 Z" fill="#ffffff"/>'+
+      '<path d="M294 132 Q306 104 316 84 Q322 110 304 134 Z" fill="#eef6fc"/>'+
+      '<path d="M296 134 Q312 116 324 98 Q328 122 306 136 Z" fill="#ffffff"/>'+
+      '<path d="M298 136 Q316 126 328 114 Q330 138 308 138 Z" fill="#eef6fc"/>'+
+      '<path d="M300 138 Q316 136 326 130 Q326 146 308 142 Z" fill="#ffffff"/>'+
+    '</g>'+
+    /* 白色裙子 */
+    '<path d="M252 112 Q270 104 288 112 L297 186 Q270 196 243 186 Z" fill="#ffffff" stroke="#dce9f4" stroke-width="1.2"/>'+
+    '<path d="M259 116 Q254 150 251 184 M270 114 L270 190 M281 116 Q286 150 289 184" stroke="#e6f0f8" stroke-width="1.4" fill="none"/>'+
+    '<path d="M252 133 Q270 141 288 133" stroke="#f0d98a" stroke-width="3" fill="none"/>'+
+    /* 伸出的手臂与手 */
+    '<path d="M255 118 Q238 108 224 96" stroke="#f7d3ae" stroke-width="8" stroke-linecap="round" fill="none"/>'+
+    '<circle cx="222" cy="94" r="6" fill="#f7d3ae"/>'+
+    /* 脸 */
+    '<circle cx="270" cy="86" r="19" fill="#f9d9b6"/>'+
+    /* 金色卷发 */
+    '<g fill="#e8b94e" stroke="#c8962f" stroke-width="1">'+
+      '<circle cx="252" cy="75" r="8"/><circle cx="261" cy="66" r="9"/>'+
+      '<circle cx="272" cy="63" r="9"/><circle cx="282" cy="66" r="9"/>'+
+      '<circle cx="289" cy="75" r="8"/><circle cx="250" cy="86" r="6.5"/>'+
+      '<circle cx="290" cy="86" r="6.5"/>'+
+    '</g>'+
+    '<path d="M252 80 Q258 71 264 78 Q270 70 276 78 Q282 71 288 80 Q280 76 274 82 Q268 76 262 82 Q256 76 252 80 Z" fill="#f4ca66"/>'+
+    /* 光环 */
+    '<ellipse cx="270" cy="50" rx="30" ry="8" fill="none" stroke="#ffd76a" stroke-width="4"/>'+
+    /* 明亮的眼睛 */
+    '<ellipse cx="263" cy="86" rx="4.6" ry="5.4" fill="#fff"/>'+
+    '<ellipse cx="277" cy="86" rx="4.6" ry="5.4" fill="#fff"/>'+
+    '<circle cx="263.5" cy="86.5" r="3" fill="#2e6da4"/>'+
+    '<circle cx="277.5" cy="86.5" r="3" fill="#2e6da4"/>'+
+    '<circle cx="262.2" cy="85.2" r="1.4" fill="#fff"/>'+
+    '<circle cx="276.2" cy="85.2" r="1.4" fill="#fff"/>'+
+    '<circle cx="265" cy="87.8" r=".7" fill="#bfe3ff"/>'+
+    '<circle cx="279" cy="87.8" r=".7" fill="#bfe3ff"/>'+
+    '<path d="M258 79 q5 -3 10 0 M272 79 q5 -3 10 0" stroke="#8a5a2b" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+    /* 腮红与微笑 */
+    '<ellipse cx="256" cy="93" rx="4" ry="2.4" fill="#ffb0a0" opacity=".65"/>'+
+    '<ellipse cx="284" cy="93" rx="4" ry="2.4" fill="#ffb0a0" opacity=".65"/>'+
+    '<path d="M265 94 Q270 100 275 94" stroke="#b06a5a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
+    '<rect x="0" y="230" width="400" height="30" fill="#7a5238"/>'+
+    '<text x="200" y="250" text-anchor="middle" font-size="14" fill="#ffe7a8" font-family="serif">天使说：蒙大恩的女子，我问你安！</text>'+
   '</svg>';
 }
 
@@ -528,7 +579,7 @@ function diffHTML(){
     '<div><div class="diff-label">图 二（点出 3 处不同）</div><div class="diffbox">'+diffSVG(false)+
       '<div class="hot" data-hs="0" style="left:82.5%;top:18%"></div>'+
       '<div class="hot" data-hs="1" style="left:21.5%;top:27%"></div>'+
-      '<div class="hot" data-hs="2" style="left:52%;top:68%"></div>'+
+      '<div class="hot" data-hs="2" style="left:37.5%;top:58%"></div>'+
     '</div></div></div>'+
     '<div class="panel" style="margin-top:10px">'+verseCard("路加福音 1:28",V.l1_28)+
     '<p class="small">小提示：看星星、窗户格子、马利亚的披风颜色。</p></div></div>';
