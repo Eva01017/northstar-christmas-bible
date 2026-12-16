@@ -243,11 +243,11 @@ const V={
   m2_2:"那生下来作犹太人之王的在哪里？我们在东方看见他的星，特来拜他。",
   m2_9:"他们听见王的话就去了。在东方所看见的那星忽然在他们前头行，直行到小孩子的地方，就在上头停住了。",
   m2_10:"他们看见那星，就大大的欢喜；",
-  m2_11:"他们进了屋子，看见小孩子和他母亲马利亚，就俯伏拜那小孩子，揭开宝盒，拿黄金、乳香、没药为礼物献给他。",
+  m2_11:"进了房子，看见小孩子和他母亲马利亚，就俯伏拜那小孩子，揭开宝盒，拿黄金、乳香、没药为礼物献给他。",
   m2_12:"博士因为在梦中被主指示不要回去见希律，就从别的路回本地去了。",
   m2_13:"他们去后，有主的使者向约瑟梦中显现，说：起来！带着小孩子同他母亲逃往埃及，住在那里，等我吩咐你；因为希律必寻找小孩子，要除灭他。",
   m2_20:"起来！带着小孩子和他母亲往以色列地去，因为要害小孩子性命的人已经死了。",
-  m2_23:"到了一座城，名叫拿撒勒，就住在那里。",
+  m2_23:"他们到了一座城，名叫拿撒勒，就住在那里。",
   mic5_2:"伯利恒、以法他啊，你在犹大诸城中为小，将来必有一位从你那里出来，在以色列中为我作掌权的；他的根源从亘古，从太初就有。",
   j1_14:"道成了肉身，住在我们中间，充充满满的有恩典有真理。我们也见过他的荣光，正是父独生子的荣光。"
 };
@@ -373,7 +373,8 @@ const GIFTS=[
 ];
 
 const state={scene:"title",segment:0,score:0,segStart:0,hearts:5,totalWrong:0,badges:[],
-  found:[],sel:null,matched:[],ordered:[],hint:false,quizIdx:0,trailIdx:0,opened:[],best:0};
+  found:[],sel:null,matched:[],ordered:[],hint:false,quizIdx:0,trailIdx:0,opened:[],best:0,
+  _qlock:false,_settle:false,_done:false};
 const app=document.getElementById("app");
 const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduceMotion) document.body.classList.add("reduce");
@@ -465,18 +466,20 @@ function updateHUD(){
 
 /* ===== 奖惩 ===== */
 function reward(points,ev){
+  if(state._settle)return;
   state.score+=points;
   const x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
   floater("+"+points+" 分",x,y,"#ffe7a8");burst(x,y,12);chime();updateHUD();
 }
 function penalize(ev,msg){
+  if(state.hearts<=0||state._settle)return;
   const p=seg().penalty;
   state.score=Math.max(0,state.score-p);state.hearts-=1;state.totalWrong+=1;
   const x=ev&&ev.clientX?ev.clientX:window.innerWidth/2,y=ev&&ev.clientY?ev.clientY:window.innerHeight/2;
   floater("-"+p+" 分",x,y,"#ff9a9a");sad();updateHUD();
   const st=document.getElementById("stage");if(st){st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake");}
   toast(msg||("答错了，扣 "+p+" 分，少一颗爱心"));
-  if(state.hearts<=0) later(showRetry,420);
+  if(state.hearts<=0){state._settle=true;later(showRetry,420);}
 }
 function showRetry(){
   if(state.scene!=="game")return;
@@ -492,9 +495,12 @@ function retrySegment(){
   state.score=state.segStart;state.hearts=5;
   state.found=[];state.sel=null;state.matched=[];state.ordered=[];state.hint=false;
   state.quizIdx=0;state.trailIdx=0;
+  state._qlock=false;state._settle=false;state._done=false;
   renderGame();
 }
 function completeSegment(){
+  if(state._done)return;
+  state._done=true;state._settle=true;
   state.score+=12;state.badges.push(seg().title.split(" · ")[1]||seg().title);
   updateHUD();
   const isLast=state.segment===SEGMENTS.length-1;
@@ -521,7 +527,7 @@ function titleHTML(){
     '<h1>北极星圣诞之旅</h1>'+
     '<p class="lede">跟着北极星走过圣诞故事，五种小游戏，终点有一棵挂满礼物的大圣诞树！</p>'+
     verseCard("马太福音 2:10",V.m2_10)+
-    '<p class="small">找不同 · 经文配对 · 排顺序 · 知识问答 · 寻星路<br>答对加分、积分长成圣诞树；答错扣分并少一颗爱心。</p>'+
+    '<p class="small">找不同 · 经文配对 · 排顺序 · 知识问答 · 寻星路<br>答对 +8 分（问答 +10），答错 −4 分（问答 −5）并少一颗爱心，过关再 +12 分；积分长成圣诞树。</p>'+
     '<button type="button" class="btn" id="startBtn">跟着北极星出发</button>'+
     (best?'<p class="small">最高纪录：'+best+' 分</p>':"")+
     '</div>'+
@@ -533,10 +539,11 @@ function titleHTML(){
     '</svg></div>';
 }
 function introHTML(){
-  return '<div class="card reading"><p class="eyebrow">出发之前</p><h2>跟着北极星走</h2>'+
+  return '<div class="card reading"><button type="button" class="music" id="musicBtn">🎵 音乐关</button><p class="eyebrow">出发之前</p><h2>跟着北极星走</h2>'+
     verseCard("马太福音 2:9",V.m2_9)+
     '<p>博士们跟着星走到小孩子那里。这一夜，我们也跟着北极星，走过五个小站，认识圣诞故事。</p>'+
-    '<p class="small">每站玩法都不一样。答对加分，你的积分会长成一棵圣诞树；答错会扣分、少一颗爱心，但会告诉你经文答案。五站走完，去终点的大圣诞树打开礼物吧！</p>'+
+    '<p class="small">积分规则：每站答对 +8 分（问答站 +10 分），答错 −4 分（问答站 −5 分）并少一颗爱心，爱心用完可重试本环节；每站完成再 +12 分，满分 220 分。积分会长成一棵圣诞树，越往上越漂亮！</p>'+
+    '<p class="small">圣经里博士跟随的是「他的星」（马太福音 2:2、9-10）；北极星是本游戏的引导设计，不代表圣经记载。每站玩法都不一样，五站走完去终点的大圣诞树打开礼物吧！</p>'+
     '<button type="button" class="btn" id="goBtn">我准备好了，出发！</button></div>';
 }
 function gameShell(inner,cls){
@@ -561,6 +568,7 @@ function gameHeader(){
 }
 function renderGame(){
   state.scene="game";
+  state._settle=false;state._qlock=false;state._done=false;
   const s=seg().key;
   let inner,cls=seg().cls;
   if(s==="diff")inner=diffHTML();
@@ -582,16 +590,17 @@ function diffHTML(){
       '<div class="hot" data-hs="2" style="left:37.5%;top:58%"></div>'+
     '</div></div></div>'+
     '<div class="panel" style="margin-top:10px">'+verseCard("路加福音 1:28",V.l1_28)+
-    '<p class="small">小提示：看星星、窗户格子、马利亚的披风颜色。</p></div></div>';
+    '<p class="small">小提示：仔细看看夜空、窗户和人物的衣服，各有一处不一样哦。</p></div></div>';
 }
 function bindDiff(){
   document.querySelectorAll("[data-hs]").forEach(n=>n.addEventListener("click",e=>{
+    if(state._settle)return;
     const i=Number(n.dataset.hs);
     if(state.found.includes(i))return;
     if(i===0||i===1||i===2){
       state.found.push(i);n.classList.add("found");reward(seg().reward,e);
       toast("找到一处不同！");
-      if(state.found.length===3)later(completeSegment,500);
+      if(state.found.length===3){state._settle=true;later(completeSegment,500);}
     }
   }));
 }
@@ -607,18 +616,20 @@ function matchHTML(){
 }
 function bindMatch(){
   document.querySelectorAll("[data-left]").forEach(b=>b.addEventListener("click",()=>{
+    if(state._settle)return;
     if(b.classList.contains("done")||state.hearts<=0)return;
     document.querySelectorAll("[data-left]").forEach(x=>x.classList.remove("sel"));
     b.classList.add("sel");state.sel=b.dataset.left;
   }));
   document.querySelectorAll("[data-right]").forEach(b=>b.addEventListener("click",e=>{
+    if(state._settle)return;
     if(b.classList.contains("done")||state.sel===null||state.hearts<=0)return;
     const li=Number(state.sel),rid=b.dataset.right;
     if(MATCH_DATA[li].id===rid){
       document.querySelector('[data-left="'+li+'"]').classList.add("done");b.classList.add("done");
       state.matched.push(rid);state.sel=null;reward(seg().reward,e);
       const d=MATCH_DATA[li];document.getElementById("matchNote").innerHTML="<strong>配对成功！</strong> 点开经文卡读一读："+verseCard(d.ref,d.verse);
-      if(state.matched.length===4)later(completeSegment,600);
+      if(state.matched.length===4){state._settle=true;later(completeSegment,600);}
     }else{
       b.classList.add("bad");later(()=>b.classList.remove("bad"),450);
       penalize(e,"这两项不配对，再看一次经文吧");
@@ -637,12 +648,13 @@ function orderHTML(){
 }
 function bindOrder(){
   document.querySelectorAll("[data-oi]").forEach(b=>b.addEventListener("click",e=>{
+    if(state._settle)return;
     const i=Number(b.dataset.oi);
     if(i!==state.ordered.length){penalize(e,"顺序不对，看看经文的先后");b.classList.add("shake");later(()=>b.classList.remove("shake"),350);return;}
     b.classList.add("locked");b.insertAdjacentHTML("afterbegin","<b>"+(i+1)+"</b>");
     state.ordered.push(i);reward(seg().reward,e);
     toast("点上面的经文卡读一读："+ORDER_DATA[i].ref);
-    if(state.ordered.length===4)later(completeSegment,550);
+    if(state.ordered.length===4){state._settle=true;later(completeSegment,550);}
   }));
   on("hintBtn","click",()=>{
     const next=state.ordered.length;
@@ -672,6 +684,7 @@ function bindQuiz(){
       '<button type="button" class="btn" id="qNext" style="margin-top:10px">'+(ok?"下一题":"记住了，继续")+" →</button>";
     if(ok)reward(seg().reward,e);else penalize(e);
     on("qNext","click",()=>{
+      if(state._settle)return;
       state._qlock=false;state.quizIdx+=1;
       if(state.quizIdx>=QUIZ_DATA.length)completeSegment();
       else renderGame();
@@ -688,13 +701,14 @@ function trailHTML(){
 }
 function bindTrail(){
   document.querySelectorAll("[data-ti]").forEach(b=>b.addEventListener("click",e=>{
+    if(state._settle)return;
     const i=Number(b.dataset.ti);
     if(i!==state.trailIdx){penalize(e,"顺序不对，再看一次经文线索");return;}
     b.classList.add("done");b.classList.remove("locked");
     state.trailIdx+=1;reward(seg().reward,e);
     const d=TRAIL_DATA[i];
     document.getElementById("trailNote").innerHTML=verseCard(d.ref,d.verse);
-    if(state.trailIdx===TRAIL_DATA.length)later(completeSegment,600);
+    if(state.trailIdx===TRAIL_DATA.length){state._settle=true;later(completeSegment,600);}
   }));
 }
 
@@ -725,7 +739,7 @@ function bigTreeSVG(){
 }
 function endingHTML(){
   const isPerfect=state.totalWrong===0;
-  let rank=state.score>=340?"圣诞之星":state.score>=220?"闪耀小星":"成长小星";
+  let rank=state.score>=220?"圣诞之星":state.score>=150?"闪耀小星":"成长小星";
   const boxes=GIFTS.map((g,i)=>'<button type="button" class="giftbox'+(state.opened.includes(i)?" opened":"")+'" data-gift="'+i+'" aria-label="打开礼物 '+g.name+'"><span>'+g.icon+"</span></button>").join("");
   return '<div class="ending-wrap"><button type="button" class="music" id="musicBtn" style="position:fixed;top:12px;right:12px;z-index:5">🎵 音乐关</button>'+
     '<p class="eyebrow">五站走完 · 平安夜到了</p><h1>你找到圣诞礼物啦！</h1>'+
@@ -738,7 +752,7 @@ function endingHTML(){
     '<div class="badge-grid" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">'+
       state.badges.map(b=>'<span style="background:#fff2cf;border:1px solid #e0b45a;color:#7a4a12;border-radius:999px;padding:4px 10px;font-size:12px">★ '+b+"</span>").join("")+'</div>'+
     '<button type="button" class="btn" id="againBtn" style="margin-top:12px">再走一次北极星之路</button>'+
-    '<p class="small" style="margin-top:10px">经文均引自圣经和合本（CUVS）。圣经没有记载耶稣诞生的具体日期；北极星作为故事引导是游戏设计，博士所跟随的「他的星」记载于马太福音 2:2、9-10。</p>'+
+    '<p class="small" style="margin-top:10px">经文均引自圣经和合本（CUVS），为便于儿童理解，个别地方按现代用字微调（如「她将要生一个儿子」的「她」在和合本原文作「他」，指马利亚；「在哪里」原文作「在那里」），经文含义不变。圣经没有记载耶稣诞生的具体日期；北极星作为故事引导是游戏设计，博士所跟随的「他的星」记载于马太福音 2:2、9-10。</p>'+
     '</div></div>';
 }
 function renderEnding(){
@@ -763,6 +777,7 @@ function renderEnding(){
     state.segment=0;state.score=0;state.segStart=0;state.hearts=5;state.totalWrong=0;
     state.badges=[];state.found=[];state.sel=null;state.matched=[];state.ordered=[];
     state.hint=false;state.quizIdx=0;state.trailIdx=0;state.opened=[];
+    state._qlock=false;state._settle=false;state._done=false;
     renderTitle();
   });
 }
@@ -773,11 +788,13 @@ function renderTitle(){
     unlock();state.segment=0;state.score=0;state.segStart=0;state.hearts=5;
     state.totalWrong=0;state.badges=[];state.found=[];state.sel=null;
     state.matched=[];state.ordered=[];state.quizIdx=0;state.trailIdx=0;state.opened=[];
+    state._qlock=false;state._settle=false;state._done=false;
     renderIntro();
   });
 }
 function renderIntro(){
   state.scene="intro";app.innerHTML='<div class="game"><div class="stage s6">'+introHTML()+"</div></div>";
+  syncMusic();on("musicBtn","click",toggleMusic);
   on("goBtn","click",()=>{unlock();renderGame();});
 }
 
